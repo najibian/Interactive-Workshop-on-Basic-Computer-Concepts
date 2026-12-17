@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کاربر رایانه، شروع از صفر | آموزش تعاملی مفاهیم پایه کار با رایانه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-right">
+      <button id="sidebarToggleBtn" class="lessons-drawer-btn" title="باز کردن فهرست ۱۰۷ درس" aria-label="فهرست فصل‌ها و درس‌ها">
+        <span>📚 فهرست درس‌ها</span>
+        <span class="drawer-count">۱۰۷</span>
+      </button>
+
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <span class="brand-dot"></span>
+        <div class="brand-text">
+          <span class="brand-title">کاربر رایانه، شروع از صفر</span>
+          <span class="brand-sub">آموزش تعاملی مفاهیم پایه کار با رایانه</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="بخش‌های برنامه">
+        <button class="mode-tab active" data-view="explorer" role="tab">
+          <span class="tab-icon">⚡</span> آموزش تعاملی
+        </button>
+        <button class="mode-tab" data-view="labs" role="tab">
+          <span class="tab-icon">🧪</span> آزمایشگاه و مشاور خرید
+        </button>
+        <button class="mode-tab" data-view="compare" role="tab">
+          <span class="tab-icon">⚖️</span> مقایسه دوتایی
+        </button>
+        <button class="mode-tab" data-view="quiz" role="tab">
+          <span class="tab-icon">🎯</span> آزمون و فلش‌کارت
+        </button>
+        <button class="mode-tab" data-view="cheatsheet" role="tab">
+          <span class="tab-icon">📋</span> خلاصه نکات
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-left">
+      <div class="progress-widget" title="پیشرفت کل یادگیری (ذخیره‌شده در مرورگر)">
+        <div class="progress-meta">
+          <span id="progressText">۰ از ۱۰۷</span>
+          <span id="progressPct" class="mono">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBarFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button id="searchTriggerBtn" class="search-trigger" title="جستجوی سریع (Ctrl+K یا /)">
+        <span>🔍 جستجو...</span>
+        <kbd class="kbd">/</kbd>
+      </button>
+
+      <button id="shortcutsBtn" class="icon-btn" title="میانبرهای صفحه‌کلید (?)" aria-label="میانبرهای صفحه‌کلید">⌨️</button>
+      <button id="themeToggleBtn" class="icon-btn" title="تغییر تم تیره / روشن (T)" aria-label="تغییر تم">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="app-shell">
+    <!-- Collapsible Sidebar Drawer (Closed by Default) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+    <aside id="lessonSidebar" class="sidebar" aria-label="فهرست فصل‌ها و درس‌ها">
+      <div class="sidebar-top-bar">
+        <strong>📚 فهرست ۱۰۷ مفهوم (۹ فصل)</strong>
+        <button id="sidebarCloseBtn" class="icon-btn" type="button" title="بستن فهرست">✕</button>
+      </div>
+      <div class="sidebar-header">
+        <div class="sidebar-filters">
+          <button class="filter-chip active" data-filter="all">همه (۱۰۷)</button>
+          <button class="filter-chip" data-filter="hardware">سخت‌افزار</button>
+          <button class="filter-chip" data-filter="unread">خوانده‌نشده</button>
+          <button class="filter-chip" data-filter="bookmarked">نشان‌شده ★</button>
+        </div>
+        <input type="search" id="sidebarSearchInput" class="sidebar-search" placeholder="فیلتر سریع نام درس یا معادل انگلیسی..." />
+      </div>
+      <div id="chapterTree" class="chapter-tree"></div>
+    </aside>
+
+    <!-- Explorer View -->
+    <main id="view-explorer" class="view-section active">
+      <div class="explorer-main">
+        <!-- Minimal Main-Page Save / Resume Code / Reset Bar -->
+        <div class="save-control-strip">
+          <div class="save-status-group">
+            <span class="autosave-badge" title="پیشرفت شما به صورت خودکار در LocalStorage مرورگر ذخیره می‌شود">
+              <span class="autosave-dot"></span>
+              ذخیرهٔ خودکار در این مرورگر فعال است
+            </span>
+            <button id="resumeBannerBtn" class="resume-pill hidden" title="بازگشت به آخرین درس و گام ذخیره‌شده">
+              <span>▶ ادامه از مرحله قبل:</span>
+              <strong id="resumeTargetText"></strong>
+            </button>
+          </div>
+          <div class="save-actions-group">
+            <div class="resume-code-box" title="کد ادامه اختصاصی برای بازیابی دقیق مرحله فعلی">
+              <span class="rc-label">کد ادامه:</span>
+              <code id="resumeCodeText" class="mono rc-code">CE-01-1</code>
+              <button id="copyResumeCodeBtn" class="mini-btn" type="button">کپی</button>
+              <button id="loadResumeCodeBtn" class="mini-btn" type="button">بازیابی با کد</button>
+            </div>
+            <button id="homeResetProgressBtn" class="mini-btn mini-btn-danger" type="button" title="پاک‌کردن کل پیشرفت ذخیره‌شده">
+              🗑️ پاک‌کردن پیشرفت
+            </button>
+          </div>
+        </div>
+
+        <div class="explorer-top-grid">
+          <!-- Interactive Visual Stage -->
+          <div class="canvas-card">
+            <div class="canvas-header">
+              <div class="canvas-badges">
+                <span id="lessonChapterBadge" class="badge badge-accent">فصل ۱</span>
+                <span id="lessonNumberBadge" class="badge badge-mono">#01 / 107</span>
+                <span id="lessonTypeBadge" class="badge badge-soft">مفهوم پایه</span>
+              </div>
+              <div class="canvas-view-switch" id="canvasViewSwitch">
+                <button class="cv-btn active" data-canvas-mode="diagram">نمودار تعاملی</button>
+                <button class="cv-btn" data-canvas-mode="photo" id="photoTabBtn">تصویر سخت‌افزار</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage" id="canvasStage">
+              <div id="svgDiagramContainer" class="diagram-container"></div>
+              <div id="hardwarePhotoContainer" class="photo-container hidden">
+                <img id="hardwarePhotoImg" src="" alt="تصویر سخت‌افزار" />
+                <div id="hardwarePhotoCaption" class="photo-caption"></div>
+              </div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="playPauseBtn" class="t-btn t-btn-primary" title="پخش / توقف (Space)">
+                  <span id="playPauseIcon">▶</span>
+                  <span id="playPauseLabel">پخش</span>
+                </button>
+                <button id="prevStepBtn" class="t-btn" title="گام قبلی">⏮ قبلی</button>
+                <button id="nextStepBtn" class="t-btn" title="گام بعدی (←)">⏭ گام بعد</button>
+                <button id="resetStepBtn" class="t-btn" title="بازنشانی به گام اول">↺ از اول</button>
+              </div>
+
+              <div class="step-dots" id="stepDots"></div>
+
+              <div class="speed-control">
+                <span class="speed-label">سرعت:</span>
+                <button class="speed-btn" data-speed="0.5">0.5×</button>
+                <button class="speed-btn active" data-speed="1">1×</button>
+                <button class="speed-btn" data-speed="1.5">1.5×</button>
+                <button class="speed-btn" data-speed="2">2×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lesson Explanation & Line-by-Line Active Step Panel -->
+          <div class="info-card">
+            <div class="info-header">
+              <div>
+                <h1 id="lessonTitle" class="lesson-title">تعریف کامپیوتر</h1>
+                <div id="lessonEnTitle" class="lesson-en mono">Computer Definition</div>
+              </div>
+              <div class="info-actions">
+                <button id="bookmarkBtn" class="action-pill" title="نشانه‌گذاری درس (B)">☆ نشان</button>
+                <button id="completeBtn" class="action-pill complete-pill" title="ثبت به‌عنوان خوانده‌شده (M)">✓ تکمیل درس</button>
+              </div>
+            </div>
+
+            <div class="definition-box">
+              <div class="box-label">💡 تعریف ساده و کاربردی</div>
+              <p id="lessonSummary" class="summary-text"></p>
+            </div>
+
+            <div class="active-step-box">
+              <div class="step-box-header">
+                <span id="activeStepCounter" class="step-counter mono">گام ۱ از ۴</span>
+                <span id="activeStepTag" class="step-tag">ورودی</span>
+              </div>
+              <h2 id="activeStepTitle" class="step-title"></h2>
+              <p id="activeStepDesc" class="step-desc"></p>
+              <div class="example-box">
+                <strong>🎯 مثال واقعی و ملموس:</strong>
+                <span id="activeStepExample"></span>
+              </div>
+            </div>
+
+            <div id="modernAltBox" class="modern-alt-box hidden">
+              <div class="box-label">🔄 در کامپیوترهای امروزی چه جایگزینی دارد؟</div>
+              <p id="modernAltText"></p>
+            </div>
+
+            <div class="lesson-nav-footer">
+              <button id="prevLessonBtn" class="nav-lesson-btn">→ درس قبلی</button>
+              <button id="openDrawerInlineBtn" class="nav-lesson-btn">📚 انتخاب از فهرست</button>
+              <button id="nextLessonBtn" class="nav-lesson-btn nav-lesson-next">درس بعدی ←</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Live Operation / Data Flow Table -->
+        <div class="flow-card">
+          <div class="flow-header">
+            <div class="flow-title-group">
+              <span class="live-dot"></span>
+              <h3>جدول جریان عملیات و داده (Operation & Data Flow)</h3>
+              <span class="flow-hint">برای پرش مستقیم به هر مرحله روی ردیف آن کلیک کنید</span>
+            </div>
+            <div class="flow-legend">
+              <span class="legend-item"><i class="dot dot-active"></i> گام فعال</span>
+              <span class="legend-item"><i class="dot dot-done"></i> انجام‌شده</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="flow-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>فاز / زمان</th>
+                  <th>مبدأ (Source)</th>
+                  <th>مقصد (Destination)</th>
+                  <th>مسیر / واحد</th>
+                  <th>عملیات خط‌به‌خط</th>
+                  <th>نتیجه / وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="flowTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Practical Labs View (Buyer Advisor is FIRST!) -->
+    <section id="view-labs" class="view-section">
+      <div class="section-container">
+        <div class="section-hero">
+          <h2>🧪 آزمایشگاه‌های عملی و مشاور انتخاب کامپیوتر</h2>
+          <p>از مشاوره خرید بر اساس سخت‌افزار پایان سال ۲۰۲۶ تا شبیه‌ساز کلاستر، مادربرد، حافظه، رمزگذاری و ارگونومی.</p>
+        </div>
+        <div class="lab-tabs" id="labTabs">
+          <button class="lab-tab active" data-lab="buyer">🛒 مشاور انتخاب کامپیوتر (۲۰۲۶)</button>
+          <button class="lab-tab" data-lab="motherboard">🔌 کاوشگر مادربرد و باس‌ها</button>
+          <button class="lab-tab" data-lab="memory">📏 مبدل واحدهای حافظه</button>
+          <button class="lab-tab" data-lab="cluster">💿 قالب‌بندی دیسک و کلاستر</button>
+          <button class="lab-tab" data-lab="signal">📡 سیگنال و سرعت دانلود</button>
+          <button class="lab-tab" data-lab="security">🔐 رمزگذاری و امنیت</button>
+          <button class="lab-tab" data-lab="ergonomics">🪑 تنظیم ارگونومی میز کار</button>
+        </div>
+        <div id="labStage" class="lab-stage"></div>
+      </div>
+    </section>
+
+    <!-- Compare View -->
+    <section id="view-compare" class="view-section">
+      <div class="section-container">
+        <div class="section-hero">
+          <h2>⚖️ مقایسه دوتایی مفاهیم پرکاربرد (ICDL & عملی)</h2>
+          <p>تفاوت‌های کلیدی مفاهیمی که معمولاً با هم اشتباه گرفته می‌شوند را کنار هم ببینید.</p>
+        </div>
+        <div id="compareGrid" class="compare-grid"></div>
+      </div>
+    </section>
+
+    <!-- Quiz & Flashcards View -->
+    <section id="view-quiz" class="view-section">
+      <div class="section-container">
+        <div class="section-hero">
+          <h2>🎯 آزمون‌های فصلی و فلش‌کارت مروری</h2>
+          <p>دانش خود را در هر فصل بسنجید؛ امتیازها و کارت‌های مسلط‌شده در مرورگر شما ذخیره می‌شوند.</p>
+        </div>
+        <div class="qf-switcher">
+          <button class="qf-btn active" data-qf="quiz">📝 آزمون چهارگزینه‌ای فصل‌ها</button>
+          <button class="qf-btn" data-qf="flashcards">🃏 فلش‌کارت مرور ۱۰۷ اصطلاح</button>
+        </div>
+        <div id="quizPanel"></div>
+        <div id="flashcardsPanel" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- Cheat Sheet View -->
+    <section id="view-cheatsheet" class="view-section">
+      <div class="section-container">
+        <div class="section-hero cheat-hero">
+          <div>
+            <h2>📋 برگه تقلب جامع و خلاصه نکات (Cheat Sheet)</h2>
+            <p>مرور سریع همه ۱۰۷ اصطلاح، اشتباهات رایج کاربران و قابلیت چاپ / ذخیره PDF.</p>
+          </div>
+          <div class="cheat-actions no-print">
+            <button id="printCheatBtn" class="t-btn t-btn-primary">🖨️ چاپ / ذخیره PDF</button>
+            <button id="exportProgressBtn" class="t-btn">⬇️ خروجی پیشرفت (JSON)</button>
+            <button id="resetProgressBtn" class="t-btn t-btn-danger">🗑️ پاک‌کردن پیشرفت</button>
+          </div>
+        </div>
+        <div id="cheatSheetContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer Credits & Links with Icons -->
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <div class="footer-credits">
+        <strong>طراحی و توسعه: آصف نجیبیان</strong>
+        <span class="footer-sep">·</span>
+        <span>کانال هوش مصنوعی برای همه</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-channel-links">
+          © 2026
+          <a class="social-link" href="https://eitaa.com/ai4you_ir" target="_blank" rel="noopener noreferrer" title="کانال ایتا هوش مصنوعی برای همه">
+            <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.6 7.3-2 7.8a.9.9 0 0 1-1.3.5l-2.6-1.9-1.5 1.4a.6.6 0 0 1-1-.3l-.4-2.8 6.4-4.8-7.4 4-2.3-.8a.6.6 0 0 1 0-1.1l10.9-4.2a.8.8 0 0 1 1.2 1.2Z"/></svg>
+            <span class="mono">eitaa.com/ai4you_ir</span>
+          </a>
+          <a class="social-link" href="https://t.me/AI4You_IR" target="_blank" rel="noopener noreferrer" title="کانال تلگرام هوش مصنوعی برای همه">
+            <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 4.3 2.8 11.5c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.3-.5-1.9-1.6-1.4Z"/></svg>
+            <span class="mono">t.me/AI4You_IR</span>
+          </a>
+        </span>
+      </div>
+
+      <div class="footer-links">
+        <a class="social-link" href="https://github.com/najibian" target="_blank" rel="noopener noreferrer" title="https://github.com/najibian">
+          <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+          <strong>گیت‌هاب</strong> <span class="mono">najibian</span>
+        </a>
+        <span class="footer-sep">·</span>
+        <a class="social-link" href="https://T.me/A_Najibian" target="_blank" rel="noopener noreferrer" title="https://T.me/A_Najibian">
+          <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 4.3 2.8 11.5c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.3-.5-1.9-1.6-1.4Z"/></svg>
+          <strong>تلگرام</strong> <span class="mono">@A_Najibian</span>
+        </a>
+        <span class="footer-sep">·</span>
+        <a class="social-link" href="https://eitaa.com/A_Najibian" target="_blank" rel="noopener noreferrer" title="https://eitaa.com/A_Najibian">
+          <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.6 7.3-2 7.8a.9.9 0 0 1-1.3.5l-2.6-1.9-1.5 1.4a.6.6 0 0 1-1-.3l-.4-2.8 6.4-4.8-7.4 4-2.3-.8a.6.6 0 0 1 0-1.1l10.9-4.2a.8.8 0 0 1 1.2 1.2Z"/></svg>
+          <strong>ایتا</strong> <span class="mono">@A_Najibian</span>
+        </a>
+        <span class="footer-sep">·</span>
+        <a class="social-link" href="https://ir.linkedin.com/in/asef-najibian" target="_blank" rel="noopener noreferrer" title="https://ir.linkedin.com/in/asef-najibian">
+          <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0-.02-5ZM3 9.7h4V21H3V9.7Zm6.8 0h3.8v1.5h.1a4.2 4.2 0 0 1 3.8-2.1c4 0 4.8 2.6 4.8 6.1V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.4-2 2.7V21h-4V9.7Z"/></svg>
+          <strong>لینکدین</strong> <span class="mono">asef-najibian</span>
+        </a>
+        <button id="showLinksModalBtn" class="t-btn" type="button">📋 نمایش و کپی نشانی‌ها</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Links Copy Modal -->
+  <div id="linksModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="نمایش و کپی نشانی‌ها">
+    <div class="modal-box modal-small" style="max-width:560px">
+      <div class="modal-header-row">
+        <h3>🔗 نشانی‌های کانال و طراح (آصف نجیبیان)</h3>
+        <button id="closeLinksModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="linksCopyList" class="links-copy-list"></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span id="copyFeedbackMsg" style="font-size:0.82rem;color:var(--emerald)"></span>
+        <button id="copyAllLinksBtn" class="t-btn t-btn-primary" type="button">📋 کپی همه نشانی‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Code Import Modal -->
+  <div id="resumeCodeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="بازیابی پیشرفت با کد ادامه">
+    <div class="modal-box modal-small">
+      <div class="modal-header-row">
+        <h3>🔑 بازیابی پیشرفت با کد ادامه</h3>
+        <button id="closeResumeCodeModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 10px">کد ادامه قبلی خود را (مثلاً <code class="mono">CE-05-2</code> یا کد کامل ذخیره‌شده) وارد کنید تا دقیقاً به همان درس و گام برگردید:</p>
+      <input id="resumeCodeInput" class="lab-input mono" type="text" placeholder="مثال: CE-14-2" style="margin-bottom:10px;direction:ltr;text-align:left" />
+      <div id="resumeCodeError" style="font-size:0.8rem;color:var(--rose);min-height:18px;margin-bottom:8px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="applyResumeCodeBtn" class="t-btn t-btn-primary" type="button">بازیابی و ادامه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Search Modal (Ctrl+K / /) -->
+  <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="جستجوی سریع">
+    <div class="modal-box">
+      <div class="modal-search-bar">
+        <span>🔍</span>
+        <input type="text" id="globalSearchInput" placeholder="نام مفهوم به فارسی یا انگلیسی را بنویسید (مثلاً RAM، کلاستر، Jumper، BIOS)..." />
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <div id="globalSearchResults" class="modal-results"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal (?) -->
+  <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="میانبرهای صفحه‌کلید">
+    <div class="modal-box modal-small">
+      <div class="modal-header-row">
+        <h3>⌨️ میانبرهای صفحه‌کلید</h3>
+        <button id="closeShortcutsBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>جستجوی سریع بین ۱۰۷ مفهوم</span><kbd class="kbd">/</kbd> یا <kbd class="kbd">Ctrl+K</kbd></div>
+        <div class="shortcut-row"><span>پخش / توقف شبیه‌ساز</span><kbd class="kbd">Space</kbd></div>
+        <div class="shortcut-row"><span>گام بعدی / قبلی</span><kbd class="kbd">←</kbd> / <kbd class="kbd">→</kbd></div>
+        <div class="shortcut-row"><span>درس قبلی / بعدی</span><kbd class="kbd">↑</kbd> / <kbd class="kbd">↓</kbd></div>
+        <div class="shortcut-row"><span>علامت‌گذاری تکمیل درس</span><kbd class="kbd">M</kbd></div>
+        <div class="shortcut-row"><span>نشانه‌گذاری درس</span><kbd class="kbd">B</kbd></div>
+        <div class="shortcut-row"><span>تغییر تم تیره / روشن</span><kbd class="kbd">T</kbd></div>
+        <div class="shortcut-row"><span>بستن پنجره‌ها</span><kbd class="kbd">Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/data-part1.js"></script>
+  <script defer src="js/data-part2.js"></script>
+  <script defer src="js/data-part3.js"></script>
+  <script defer src="js/diagrams.js"></script>
+  <script defer src="js/labs.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
